@@ -698,6 +698,7 @@ function renderInventory(inventory) {
         if (i < inventory.length) {
             const it = inventory[i];
             slot.className = "item-slot";
+            slot.title = it.name;
             slot.innerHTML = `
                 <div class="item-slot-icon">${getItemEmoji(it.icon, it.category)}</div>
                 <div class="item-slot-name">${escapeHtml(it.name)}</div>
