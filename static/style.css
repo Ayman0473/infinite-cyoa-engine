@@ -452,6 +452,11 @@ body {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
+.choice-btn span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .choice-tag {
   font-size: 0.72rem;
   font-weight: 600;
@@ -569,6 +574,11 @@ body {
   flex-shrink: 0;
 }
 
+.player-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .player-info h3 {
   font-size: 0.95rem;
   color: #ffffff;
@@ -657,6 +667,11 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.quest-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .quest-details h4 {

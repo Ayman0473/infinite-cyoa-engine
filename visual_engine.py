@@ -260,7 +260,7 @@ def generate_svg_portrait(dna: CharacterVisualDNA, art_style: str) -> str:
       <!-- Title Badge at bottom -->
       <rect x="15" y="165" width="170" height="26" rx="6" fill="#000000" fill-opacity="0.75" stroke="{accent}" stroke-width="1"/>
       <text x="100" y="182" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="1">
-        {dna.name.upper()}
+        {html.escape(dna.name.upper())}
       </text>
     </svg>"""
     return svg
@@ -338,7 +338,7 @@ def generate_svg_scene(
         c_seed = getattr(c, "persistent_seed", 42)
         c_accent = accent if idx == 0 else secondary
         char_svg_parts.append(f"""
-          <!-- Character: {c.name} -->
+          <!-- Character: {html.escape(c.name)} -->
           <g transform="translate({cx - 70}, {cy - 120}) scale(0.7)">
             <!-- Cloak/Armor -->
             <path d="M 30 190 Q 60 110 100 100 Q 140 110 170 190 Z" fill="#060911" stroke="{c_accent}" stroke-width="2"/>
@@ -348,7 +348,7 @@ def generate_svg_scene(
             <circle cx="108" cy="68" r="3" fill="{c_accent}"/>
             <!-- Name Tag -->
             <rect x="40" y="200" width="120" height="22" rx="4" fill="#000000" fill-opacity="0.8" stroke="{c_accent}" stroke-width="1"/>
-            <text x="100" y="215" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="bold">{c.name}</text>
+            <text x="100" y="215" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="bold">{html.escape(c.name)}</text>
           </g>
         """)
 
@@ -381,13 +381,13 @@ def generate_svg_scene(
       <rect x="0" y="516" width="1024" height="60" fill="#070a12" fill-opacity="0.9" stroke="{accent}" stroke-width="1" stroke-opacity="0.4"/>
       <circle cx="36" cy="546" r="6" fill="{accent}"/>
       <text x="56" y="542" fill="#ffffff" font-family="'Cinzel', serif, system-ui" font-size="15" font-weight="bold" letter-spacing="0.5">
-        {scene_title.upper()}
+        {html.escape(scene_title.upper())}
       </text>
       <text x="56" y="562" fill="{accent}" font-family="system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="1">
-        LOCATION: {location.upper()}
+        LOCATION: {html.escape(location.upper())}
       </text>
       <text x="980" y="552" text-anchor="end" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="11">
-        ART: {art_style.upper()} | SEED: #{seed}
+        ART: {html.escape(art_style.upper())} | SEED: #{seed}
       </text>
     </svg>"""
     return svg

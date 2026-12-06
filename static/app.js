@@ -38,8 +38,6 @@ const el = {
     narrativeText: document.getElementById("narrative-text"),
     eventBanner: document.getElementById("event-banner"),
     choicesList: document.getElementById("choices-list"),
-    customActionInput: document.getElementById("custom-action-input"),
-    btnCustomAction: document.getElementById("btn-custom-action"),
 
     // Dynamic Sidebar: Player
     playerName: document.getElementById("player-name"),
@@ -147,20 +145,6 @@ function initEvents() {
     if (el.btnSkipTimer) {
         el.btnSkipTimer.addEventListener("click", () => {
             unlockChoices();
-        });
-    }
-
-    if (el.btnCustomAction) {
-        el.btnCustomAction.addEventListener("click", () => {
-            submitCustomAction();
-        });
-    }
-
-    if (el.customActionInput) {
-        el.customActionInput.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-                submitCustomAction();
-            }
         });
     }
 
@@ -310,6 +294,10 @@ function hideLoader() {
 // ==========================================================================
 
 async function startNewAdventure() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
     showLoader("Forging a new world & establishing visual anchors...");
     closeModal(el.newGameModal);
 
@@ -374,6 +362,10 @@ async function fetchGameState(sessionId) {
 
 async function sendAction(choiceId = null, customAction = null, useItemId = null) {
     if (state.loading) return;
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
     showLoader("Consulting the threads of fate...");
 
     const payload = {
@@ -410,13 +402,6 @@ async function sendAction(choiceId = null, customAction = null, useItemId = null
     } finally {
         hideLoader();
     }
-}
-
-function submitCustomAction() {
-    const text = el.customActionInput.value.trim();
-    if (!text) return;
-    el.customActionInput.value = "";
-    sendAction(null, text, null);
 }
 
 // ==========================================================================
@@ -468,6 +453,7 @@ function renderFullState(st) {
 
     if (st.current_image_url) {
         // Preload external high-res AI generation with 7-second grace timeout
+        const reqId = ++latestImageRequestId;
         const img = new Image();
         let active = true;
         const timer = setTimeout(() => {
@@ -475,7 +461,7 @@ function renderFullState(st) {
         }, 7000);
 
         img.onload = () => {
-            if (active) {
+            if (active && reqId === latestImageRequestId) {
                 clearTimeout(timer);
                 el.visualImage.src = st.current_image_url;
             }
@@ -485,6 +471,8 @@ function renderFullState(st) {
             // Retain procedural scene SVG
         };
         img.src = st.current_image_url;
+    } else {
+        latestImageRequestId++;
     }
 
     // Active characters chips on image
@@ -539,7 +527,7 @@ function renderActiveCharacterChips(st) {
 function renderChoices(choices) {
     el.choicesList.innerHTML = "";
     if (!choices || choices.length === 0) {
-        el.choicesList.innerHTML = `<div style="color:var(--text-dim); font-size:0.85rem;">The path ahead is quiet. Enter a custom action to proceed.</div>`;
+        el.choicesList.innerHTML = `<div style="color:var(--text-dim); font-size:0.85rem;">The path ahead is quiet. Inspect your inventory or begin a new story to proceed.</div>`;
         return;
     }
 
@@ -573,6 +561,7 @@ function renderChoices(choices) {
     startChoiceTimer(50);
 }
 
+let latestImageRequestId = 0;
 let timerRemaining = 50;
 let timerInterval = null;
 
@@ -591,6 +580,7 @@ function startChoiceTimer(duration = 50) {
         el.choiceTimerCard.classList.remove("unlocked");
         el.choiceTimerCard.style.display = "flex";
     }
+    if (el.btnSkipTimer) el.btnSkipTimer.style.display = "";
     if (el.timerSeconds) el.timerSeconds.textContent = `${duration}s`;
     if (el.timerFill) el.timerFill.style.width = "100%";
     if (el.timerLabel) el.timerLabel.innerHTML = `⏳ Contemplating Consequences: <strong id="timer-seconds">${duration}s</strong>`;
@@ -620,6 +610,9 @@ function unlockChoices() {
 
     if (el.choiceTimerCard) {
         el.choiceTimerCard.classList.add("unlocked");
+    }
+    if (el.btnSkipTimer) {
+        el.btnSkipTimer.style.display = "none";
     }
     if (el.timerLabel) {
         el.timerLabel.innerHTML = `✨ Path Unlocked — Select Your Next Move`;
@@ -819,7 +812,8 @@ function openCharacterModal(dna, role, notes = "", affinity = null) {
 // Helpers
 function formatMarkdown(text) {
     if (!text) return "";
-    let s = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    let s = escapeHtml(text);
+    s = s.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/\*(.*?)\*/g, '<em>$1</em>');
     return s.split("\n\n").map(p => `<p>${p}</p>`).join("");
 }
