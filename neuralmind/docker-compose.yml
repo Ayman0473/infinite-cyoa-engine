@@ -1,0 +1,50 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: neuralmind-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-neuralmind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-neuralmind}
+      POSTGRES_DB: ${POSTGRES_DB:-neuralmind}
+    ports:
+      - "5432:5432"
+    volumes:
+      - neuralmind_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-neuralmind}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: neuralmind-backend
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-neuralmind}:${POSTGRES_PASSWORD:-neuralmind}@db:5432/${POSTGRES_DB:-neuralmind}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - neuralmind_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: neuralmind-frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api/v1
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  neuralmind_pgdata:
+  neuralmind_uploads:

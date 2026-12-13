@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0b0d11;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #1e2430;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2a3242;
+  }
+}
+
+.research-grid-bg {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(140, 149, 166, 0.1) 1px, transparent 0);
+  background-size: 24px 24px;
+}
