@@ -1,5 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Activity, FileText, GitFork, Network, Upload } from "lucide-react";
+import {
+  Activity,
+  FileText,
+  GitFork,
+  Network,
+  StickyNote,
+  Upload,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -10,20 +17,46 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card";
-import { systemApi } from "@/lib/api";
+import { dashboardApi, systemApi } from "@/lib/api";
 
 export function DashboardPage() {
   const navigate = useNavigate();
+
   const { data: health } = useQuery({
     queryKey: ["system", "health"],
     queryFn: systemApi.health,
   });
 
+  const { data: dashboard } = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: dashboardApi.summary,
+  });
+
   const stats = [
-    { label: "Total Documents", value: "0", icon: FileText, hint: "Upload PDF, MD, DOCX, or TXT" },
-    { label: "Knowledge Nodes", value: "0", icon: Network, hint: "Extracted entities & concepts" },
-    { label: "Relationships", value: "0", icon: GitFork, hint: "Explicit & inferred edges" },
-    { label: "Recent Activity", value: "0", icon: Activity, hint: "Ingestion & graph updates" },
+    {
+      label: "Total Documents",
+      value: String(dashboard?.total_documents ?? 0),
+      icon: FileText,
+      hint: `${dashboard?.total_chunks ?? 0} indexed chunks`,
+    },
+    {
+      label: "Knowledge Nodes",
+      value: String(dashboard?.total_entities ?? 0),
+      icon: Network,
+      hint: "Extracted entities & concepts",
+    },
+    {
+      label: "Relationships",
+      value: String(dashboard?.total_relationships ?? 0),
+      icon: GitFork,
+      hint: "Explicit & inferred edges",
+    },
+    {
+      label: "Personal Notes",
+      value: String(dashboard?.total_notes ?? 0),
+      icon: StickyNote,
+      hint: `${dashboard?.completed_documents ?? 0} docs completed`,
+    },
   ];
 
   return (
@@ -74,34 +107,93 @@ export function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Knowledge Graph Preview</CardTitle>
-            <CardDescription>
-              Interactive graph canvas populates once documents are processed.
-            </CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Recently Added Documents</CardTitle>
+              <CardDescription>
+                Latest ingested files and processing status
+              </CardDescription>
+            </div>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => navigate("/documents")}
+            >
+              View All
+            </Button>
           </CardHeader>
           <CardContent>
-            <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-border-strong bg-background/50 p-6 text-center">
-              <Network className="mb-3 h-8 w-8 text-muted/70" />
-              <p className="text-sm font-medium text-foreground">
-                No entities extracted yet
-              </p>
-              <p className="mt-1 max-w-md text-xs text-muted">
-                Phase 2 &amp; Phase 3 will enable document ingestion, chunk embeddings, and entity-relationship extraction.
-              </p>
-            </div>
+            {!dashboard || dashboard.recent_documents.length === 0 ? (
+              <div className="flex h-56 flex-col items-center justify-center rounded-lg border border-dashed border-border-strong bg-background/50 p-6 text-center">
+                <FileText className="mb-3 h-7 w-7 text-muted/70" />
+                <p className="text-sm font-medium text-foreground">
+                  No documents ingested yet
+                </p>
+                <p className="mt-1 max-w-md text-xs text-muted">
+                  Upload PDF, Markdown, DOCX, or TXT files to build searchable chunks and embeddings.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-border">
+                {dashboard.recent_documents.map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {doc.title}
+                      </p>
+                      <p className="font-mono text-[11px] text-muted">
+                        {doc.file_type.toUpperCase()} • {doc.chunk_count} chunks
+                      </p>
+                    </div>
+                    <Badge
+                      tone={
+                        doc.processing_status === "completed"
+                          ? "emerald"
+                          : doc.processing_status === "failed"
+                            ? "rose"
+                            : "amber"
+                      }
+                    >
+                      {doc.processing_status}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-            <CardDescription>Latest ingestion and graph events</CardDescription>
+            <CardTitle className="flex items-center gap-2">
+              <Activity className="h-4 w-4 text-indigo-400" />
+              <span>Recent Activity</span>
+            </CardTitle>
+            <CardDescription>Latest workspace ingestion &amp; note events</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex h-64 items-center justify-center rounded-lg border border-dashed border-border-strong bg-background/50 p-4 text-center text-xs text-muted">
-              No recorded workspace activity yet.
-            </div>
+            {!dashboard || dashboard.recent_activity.length === 0 ? (
+              <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-border-strong bg-background/50 p-4 text-center text-xs text-muted">
+                No recorded workspace activity yet.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {dashboard.recent_activity.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-lg border border-border bg-background/60 p-2.5 text-xs"
+                  >
+                    <p className="text-foreground/90">{item.summary}</p>
+                    <p className="mt-1 font-mono text-[10px] text-muted">
+                      {new Date(item.created_at).toLocaleString()}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

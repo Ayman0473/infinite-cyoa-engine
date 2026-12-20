@@ -5,6 +5,13 @@ import type {
   User,
 } from "@/types/auth";
 import type { ApiErrorBody, HealthStatus } from "@/types/api";
+import type { DashboardSummary } from "@/types/dashboard";
+import type {
+  DocumentDetail,
+  DocumentSummary,
+  DocumentTextCreatePayload,
+} from "@/types/document";
+import type { Note, NoteCreatePayload, NoteUpdatePayload } from "@/types/note";
 import { useAuthStore } from "@/store/authStore";
 
 const API_BASE_URL =
@@ -82,6 +89,68 @@ export const authApi = {
       method: "PATCH",
       body: JSON.stringify({ full_name: fullName }),
     }),
+};
+
+export const documentsApi = {
+  list: () => apiRequest<DocumentSummary[]>("/documents"),
+
+  get: (id: string) => apiRequest<DocumentDetail>(`/documents/${id}`),
+
+  upload: (file: File, title?: string, sourceUrl?: string) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    if (title?.trim()) {
+      formData.append("title", title.trim());
+    }
+    if (sourceUrl?.trim()) {
+      formData.append("source_url", sourceUrl.trim());
+    }
+    return apiRequest<DocumentSummary>("/documents/upload", {
+      method: "POST",
+      body: formData,
+    });
+  },
+
+  ingestText: (payload: DocumentTextCreatePayload) =>
+    apiRequest<DocumentSummary>("/documents/text", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  retry: (id: string) =>
+    apiRequest<DocumentSummary>(`/documents/${id}/retry`, {
+      method: "POST",
+    }),
+
+  delete: (id: string) =>
+    apiRequest<{ detail: string }>(`/documents/${id}`, {
+      method: "DELETE",
+    }),
+};
+
+export const notesApi = {
+  list: () => apiRequest<Note[]>("/notes"),
+
+  create: (payload: NoteCreatePayload) =>
+    apiRequest<Note>("/notes", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  update: (id: string, payload: NoteUpdatePayload) =>
+    apiRequest<Note>(`/notes/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  delete: (id: string) =>
+    apiRequest<{ detail: string }>(`/notes/${id}`, {
+      method: "DELETE",
+    }),
+};
+
+export const dashboardApi = {
+  summary: () => apiRequest<DashboardSummary>("/dashboard"),
 };
 
 export const systemApi = {

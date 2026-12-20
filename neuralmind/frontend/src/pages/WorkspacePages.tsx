@@ -1,4 +1,4 @@
-import { Compass, FileText, MessageSquare, Network, StickyNote } from "lucide-react";
+import { Compass, MessageSquare, Network } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 
@@ -6,13 +6,11 @@ interface SectionShellProps {
   title: string;
   description: string;
   phase: string;
-  icon: "graph" | "documents" | "notes" | "assistant" | "discovery";
+  icon: "graph" | "assistant" | "discovery";
 }
 
 const iconMap = {
   graph: Network,
-  documents: FileText,
-  notes: StickyNote,
   assistant: MessageSquare,
   discovery: Compass,
 };
@@ -63,28 +61,6 @@ export function GraphPage() {
       description="Explore explicit and AI-inferred relationships across entities, concepts, and source documents."
       phase="Phase 3–4"
       icon="graph"
-    />
-  );
-}
-
-export function DocumentsPage() {
-  return (
-    <SectionShell
-      title="Documents"
-      description="Upload PDF, Markdown, DOCX, TXT, or raw text and monitor chunking, embeddings, and graph extraction."
-      phase="Phase 2"
-      icon="documents"
-    />
-  );
-}
-
-export function NotesPage() {
-  return (
-    <SectionShell
-      title="Notes"
-      description="Author structured research notes linked directly to entities and source documents."
-      phase="Phase 2–3"
-      icon="notes"
     />
   );
 }
