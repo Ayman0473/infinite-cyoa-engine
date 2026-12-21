@@ -15,6 +15,7 @@ from app.schemas.document import (
     DocumentSummary,
     DocumentTextCreate,
 )
+from app.services.graph_service import clear_document_graph_contributions
 from app.services.text_extraction import clean_text, prepare_upload
 from app.workers.ingestion_worker import get_stored_document_path
 
@@ -172,8 +173,9 @@ def prepare_document_retry(db: Session, user: User, document_id: str) -> Documen
 
 
 def delete_user_document(db: Session, user: User, document_id: str) -> None:
-    """Delete a user's document, its chunks, and any stored file on disk."""
+    """Delete a user's document, its chunks, graph contributions, and stored file."""
     doc = get_user_document_or_404(db, user, document_id)
+    clear_document_graph_contributions(db, doc)
     if doc.file_type != "paste":
         try:
             path = get_stored_document_path(user.id, doc.id, doc.filename)

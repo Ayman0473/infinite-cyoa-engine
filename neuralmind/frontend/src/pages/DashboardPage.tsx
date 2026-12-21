@@ -197,6 +197,47 @@ export function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Most Connected Topics</CardTitle>
+            <CardDescription>
+              Highest-degree entities across your extracted knowledge graph
+            </CardDescription>
+          </div>
+          <Button size="sm" variant="secondary" onClick={() => navigate("/graph")}>
+            Open Graph
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {!dashboard || dashboard.top_connected_topics.length === 0 ? (
+            <p className="text-xs text-muted">
+              Process documents to extract entities and inspect top connected topics.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+              {dashboard.top_connected_topics.map((topic) => (
+                <div
+                  key={topic.entity_id}
+                  onClick={() => navigate("/graph")}
+                  className="cursor-pointer rounded-lg border border-border bg-background/60 p-3 transition-colors hover:border-border-strong hover:bg-surface-elevated"
+                >
+                  <p className="truncate text-sm font-medium text-foreground">
+                    {topic.name}
+                  </p>
+                  <div className="mt-2 flex items-center justify-between">
+                    <Badge tone="accent">{topic.entity_type}</Badge>
+                    <span className="font-mono text-xs text-muted">
+                      {topic.connection_count} links
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

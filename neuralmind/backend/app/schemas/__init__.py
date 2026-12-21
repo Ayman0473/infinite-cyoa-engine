@@ -9,6 +9,18 @@ from app.schemas.document import (
     DocumentSummary,
     DocumentTextCreate,
 )
+from app.schemas.graph import (
+    EntityCreate,
+    EntityDetail,
+    EntityRead,
+    EntityUpdate,
+    GraphSliceResponse,
+    GraphStatsResponse,
+    MergeCandidateRead,
+    RelationshipCreate,
+    RelationshipRead,
+    RelationshipUpdate,
+)
 from app.schemas.note import NoteCreate, NoteRead, NoteUpdate
 from app.schemas.user import UserRead, UserUpdate
 
@@ -19,14 +31,24 @@ __all__ = [
     "DocumentDetail",
     "DocumentSummary",
     "DocumentTextCreate",
+    "EntityCreate",
+    "EntityDetail",
+    "EntityRead",
+    "EntityUpdate",
+    "GraphSliceResponse",
+    "GraphStatsResponse",
     "HealthResponse",
     "LoginRequest",
+    "MergeCandidateRead",
     "MessageResponse",
     "NoteCreate",
     "NoteRead",
     "NoteUpdate",
     "RefreshTokenRequest",
     "RegisterRequest",
+    "RelationshipCreate",
+    "RelationshipRead",
+    "RelationshipUpdate",
     "TokenResponse",
     "TopicCount",
     "UserRead",

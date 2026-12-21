@@ -6,6 +6,7 @@ from typing import Callable, Optional
 from sqlalchemy import delete
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.ai.provider import get_llm_provider
 from app.core.config import get_settings
 from app.database.base import utc_now
 from app.database.session import SessionLocal
@@ -13,6 +14,7 @@ from app.embeddings.provider import get_embedding_provider
 from app.models.chat import ActivityLog
 from app.models.document import Document, DocumentChunk, ProcessingStatus
 from app.services.chunking import chunk_text
+from app.services.graph_service import persist_extraction_for_document
 from app.services.text_extraction import clean_text, extract_text_from_bytes
 
 
@@ -84,6 +86,13 @@ def process_document_pipeline(
             )
 
         doc.content = cleaned
+        extraction = get_llm_provider().extract_knowledge(
+            text=cleaned, document_title=doc.title
+        )
+        entity_count, rel_count = persist_extraction_for_document(
+            db=db, document=doc, extraction=extraction
+        )
+
         doc.processing_status = ProcessingStatus.COMPLETED.value
         doc.error_message = None
         doc.processed_at = utc_now()
@@ -95,7 +104,10 @@ def process_document_pipeline(
                 action="document_processed",
                 target_type="document",
                 target_id=doc.id,
-                summary=f"Processed '{doc.title}' into {len(chunks)} searchable chunks.",
+                summary=(
+                    f"Processed '{doc.title}': {len(chunks)} chunks, "
+                    f"{entity_count} entities, {rel_count} relationships."
+                ),
             )
         )
         db.commit()

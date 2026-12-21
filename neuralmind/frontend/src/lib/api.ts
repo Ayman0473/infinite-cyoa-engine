@@ -11,6 +11,14 @@ import type {
   DocumentSummary,
   DocumentTextCreatePayload,
 } from "@/types/document";
+import type {
+  Entity,
+  EntityDetail,
+  GraphSlice,
+  GraphStats,
+  MergeCandidate,
+  Relationship,
+} from "@/types/graph";
 import type { Note, NoteCreatePayload, NoteUpdatePayload } from "@/types/note";
 import { useAuthStore } from "@/store/authStore";
 
@@ -151,6 +159,101 @@ export const notesApi = {
 
 export const dashboardApi = {
   summary: () => apiRequest<DashboardSummary>("/dashboard"),
+};
+
+export interface GraphQueryParams {
+  entity_type?: string;
+  document_id?: string;
+  relationship_type?: string;
+  extraction_method?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export const graphApi = {
+  slice: (params: GraphQueryParams = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== "") {
+        query.set(key, String(value));
+      }
+    });
+    const qs = query.toString();
+    return apiRequest<GraphSlice>(`/graph${qs ? `?${qs}` : ""}`);
+  },
+
+  stats: () => apiRequest<GraphStats>("/graph/stats"),
+
+  getEntity: (entityId: string) =>
+    apiRequest<EntityDetail>(`/graph/entities/${entityId}`),
+
+  getNeighbors: (entityId: string, depth = 1, limit = 50) =>
+    apiRequest<GraphSlice>(
+      `/graph/entities/${entityId}/neighbors?depth=${depth}&limit=${limit}`
+    ),
+
+  createEntity: (payload: {
+    name: string;
+    entity_type: string;
+    description: string;
+    aliases?: string[];
+  }) =>
+    apiRequest<Entity>("/graph/entities", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateEntity: (
+    entityId: string,
+    payload: {
+      name?: string;
+      entity_type?: string;
+      description?: string;
+      aliases?: string[];
+    }
+  ) =>
+    apiRequest<Entity>(`/graph/entities/${entityId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteEntity: (entityId: string) =>
+    apiRequest<{ detail: string }>(`/graph/entities/${entityId}`, {
+      method: "DELETE",
+    }),
+
+  createRelationship: (payload: {
+    source_entity_id: string;
+    target_entity_id: string;
+    relationship_type: string;
+    confidence: number;
+    supporting_text: string;
+    extraction_method?: string;
+  }) =>
+    apiRequest<Relationship>("/graph/relationships", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteRelationship: (relationshipId: string) =>
+    apiRequest<{ detail: string }>(`/graph/relationships/${relationshipId}`, {
+      method: "DELETE",
+    }),
+
+  listMergeCandidates: () =>
+    apiRequest<MergeCandidate[]>("/graph/merge-candidates"),
+
+  approveMerge: (candidateId: string) =>
+    apiRequest<Entity>(`/graph/merge-candidates/${candidateId}/approve`, {
+      method: "POST",
+    }),
+
+  rejectMerge: (candidateId: string) =>
+    apiRequest<{ detail: string }>(
+      `/graph/merge-candidates/${candidateId}/reject`,
+      { method: "POST" }
+    ),
 };
 
 export const systemApi = {
