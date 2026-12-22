@@ -236,6 +236,20 @@ export const graphApi = {
       body: JSON.stringify(payload),
     }),
 
+  updateRelationship: (
+    relationshipId: string,
+    payload: {
+      relationship_type?: string;
+      confidence?: number;
+      supporting_text?: string;
+      extraction_method?: string;
+    }
+  ) =>
+    apiRequest<Relationship>(`/graph/relationships/${relationshipId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
   deleteRelationship: (relationshipId: string) =>
     apiRequest<{ detail: string }>(`/graph/relationships/${relationshipId}`, {
       method: "DELETE",

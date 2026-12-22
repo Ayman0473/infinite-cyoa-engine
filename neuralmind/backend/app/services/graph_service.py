@@ -301,10 +301,21 @@ def get_graph_slice(
             ).all()
         )
 
+    allowed_entity_types = (
+        {t.strip() for t in entity_type.split(",") if t.strip()}
+        if entity_type
+        else None
+    )
+    allowed_rel_types = (
+        {t.strip() for t in relationship_type.split(",") if t.strip()}
+        if relationship_type
+        else None
+    )
+
     search_q = search.strip().lower() if search else ""
     filtered_entities: List[Entity] = []
     for entity in all_entities:
-        if entity_type and entity.entity_type != entity_type:
+        if allowed_entity_types is not None and entity.entity_type not in allowed_entity_types:
             continue
         if doc_entity_ids is not None and entity.id not in doc_entity_ids:
             continue
@@ -327,7 +338,7 @@ def get_graph_slice(
     for rel in all_rels:
         if rel.source_entity_id not in page_node_ids or rel.target_entity_id not in page_node_ids:
             continue
-        if relationship_type and rel.relationship_type != relationship_type:
+        if allowed_rel_types is not None and rel.relationship_type not in allowed_rel_types:
             continue
         if extraction_method and rel.extraction_method != extraction_method:
             continue
