@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { DocumentsPage } from "@/pages/DocumentsPage";
+import { GraphPage } from "@/pages/GraphPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotesPage } from "@/pages/NotesPage";
 import { RegisterPage } from "@/pages/RegisterPage";
@@ -10,7 +11,6 @@ import { SettingsPage } from "@/pages/SettingsPage";
 import {
   AssistantPage,
   DiscoveryPage,
-  GraphPage,
 } from "@/pages/WorkspacePages";
 import { useAuthStore } from "@/store/authStore";
 

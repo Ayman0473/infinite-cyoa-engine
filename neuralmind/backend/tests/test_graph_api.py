@@ -78,6 +78,16 @@ def test_end_to_end_multi_document_graph_generation(client: TestClient) -> None:
     assert stats.status_code == 200
     assert stats.json()["total_nodes"] == graph_data["total_nodes"]
 
+    # Comma-separated multi-category filter
+    multi_rel = client.get(
+        "/api/v1/graph?relationship_type=USES,CAUSES", headers=headers
+    )
+    assert multi_rel.status_code == 200
+    assert all(
+        edge["relationship_type"] in {"USES", "CAUSES"}
+        for edge in multi_rel.json()["edges"]
+    )
+
 
 def test_manual_entity_and_relationship_crud(client: TestClient) -> None:
     headers = _auth_headers(client, "manual@example.com")

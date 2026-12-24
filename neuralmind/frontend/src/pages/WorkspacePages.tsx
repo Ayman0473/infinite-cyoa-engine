@@ -1,4 +1,4 @@
-import { Compass, MessageSquare, Network } from "lucide-react";
+import { Compass, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 
@@ -6,11 +6,10 @@ interface SectionShellProps {
   title: string;
   description: string;
   phase: string;
-  icon: "graph" | "assistant" | "discovery";
+  icon: "assistant" | "discovery";
 }
 
 const iconMap = {
-  graph: Network,
   assistant: MessageSquare,
   discovery: Compass,
 };
@@ -51,17 +50,6 @@ function SectionShell({ title, description, phase, icon }: SectionShellProps) {
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-export function GraphPage() {
-  return (
-    <SectionShell
-      title="Knowledge Graph"
-      description="Explore explicit and AI-inferred relationships across entities, concepts, and source documents."
-      phase="Phase 3–4"
-      icon="graph"
-    />
   );
 }
 

@@ -10,6 +10,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { GraphPreviewWidget } from "@/components/graph/GraphPreviewWidget";
 import {
   Card,
   CardContent,
@@ -197,6 +198,23 @@ export function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Knowledge Graph Preview</CardTitle>
+            <CardDescription>
+              Interactive topology of your top entities — click any node to explore in full canvas
+            </CardDescription>
+          </div>
+          <Button size="sm" variant="secondary" onClick={() => navigate("/graph")}>
+            Explore Graph
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <GraphPreviewWidget />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
